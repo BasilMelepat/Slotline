@@ -6,6 +6,10 @@ Versions follow major.minor.patch:
 - **minor**: a new feature that keeps everything else working
 - **patch**: a bug fix or small tweak
 
+## 1.2.1 - 2026-11-21
+
+- Changed: notes on mail cards are now shown in full on phones, under a small NOTE label. On desktop they are still cut off after three lines.
+
 ## 1.2.0 - 2026-11-10
 
 - Added: desktop layout for screens 960px and wider. Sidebar menu, card grid, two-column Add form and side-by-side Account panels. Tablets get two columns of cards.

@@ -128,7 +128,8 @@ input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--mute
 .mail { font: 500 0.875rem var(--mono); overflow-wrap: anywhere; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .cnt { font-size: 0.6875rem; color: var(--muted); margin-left: 2px; }
-.note { font-size: 0.8125rem; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.note { font-size: 0.8125rem; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note::before { content: 'Note'; display: block; font-size: 0.625rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; margin-bottom: 1px; }
 
 .tone-later { background: var(--later-bg); border-color: var(--later-bd); }
 .tone-later .cd { color: var(--later-fg); }
@@ -338,6 +339,7 @@ input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--mute
   .card { padding: 16px 18px; gap: 10px; transition: border-color 0.12s, transform 0.12s, box-shadow 0.12s; }
   .card:hover { transform: translateY(-2px); border-color: var(--accent); }
   .legend { margin-top: 22px; }
+  .note { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
   /* add / edit: a panel with the fields in two columns */
   .form {

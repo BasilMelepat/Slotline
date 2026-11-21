@@ -1,6 +1,6 @@
 {
   "name": "slotline",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "Slotline: plan a start time for every mail and its projects. MERN stack PWA.",
   "scripts": {
