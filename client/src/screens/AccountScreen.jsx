@@ -69,6 +69,7 @@ export default function AccountScreen({ onSignIn }) {
           <p className="muted">To install, use your browser menu and choose Add to Home Screen.</p>
         )}
         <p className="about"><img src="/icons/icon.svg" alt="" width="22" height="22" /> Slotline {VERSION}</p>
+        <p className="credit">Designed &amp; Cared by Basil Melepat</p>
       </section>
     </div>
   );

@@ -4,6 +4,7 @@ import ClockSheet from '../components/ClockSheet.jsx';
 import { ClockIcon } from '../components/Icons.jsx';
 import { useApp } from '../store.jsx';
 import { fmt12, nextAt } from '../lib/time.js';
+import { copyText } from '../lib/clipboard.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -17,6 +18,7 @@ export default function AddScreen({ item, onDone, onCancel }) {
   const [draft, setDraft] = useState('');
   const [note, setNote] = useState(item?.note || '');
   const [clock, setClock] = useState(false);
+  const [renaming, setRenaming] = useState(null); // { index, value, error }
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -30,6 +32,17 @@ export default function AddScreen({ item, onDone, onCancel }) {
     setProjects(next);
     setDraft('');
     return next;
+  };
+
+  const saveRename = (e) => {
+    e.preventDefault();
+    const name = renaming.value.trim().slice(0, 60);
+    if (!name) return setRenaming({ ...renaming, error: 'Enter a project name.' });
+    if (projects.some((p, j) => j !== renaming.index && p.name.toLowerCase() === name.toLowerCase())) {
+      return setRenaming({ ...renaming, error: 'Another project already has this name.' });
+    }
+    setProjects((l) => l.map((p, j) => (j === renaming.index ? { ...p, name } : p)));
+    setRenaming(null);
   };
 
   const submit = async (e) => {
@@ -119,14 +132,23 @@ export default function AddScreen({ item, onDone, onCancel }) {
               project={p}
               onToggle={() => setProjects((l) => l.map((x, j) => (j === i ? { ...x, active: !x.active } : x)))}
               onRemove={() => setProjects((l) => l.filter((_, j) => j !== i))}
+              onLongPress={() => setRenaming({ index: i, value: p.name, error: '' })}
             />
           ))}
         </div>
-        <p className="hint">Tap a project to mark it active. Projects start inactive.</p>
+        <p className="hint">Tap a project to mark it active. Press and hold to rename it.</p>
       </div>
 
       <div className="field">
-        <label htmlFor="note">Note <span className="opt">(optional)</span></label>
+        <div className="lbl-row">
+          <label htmlFor="note">Note <span className="opt">(optional)</span></label>
+          {note && (
+            <span className="lbl-acts">
+              <button type="button" className="mini" onClick={async () => say((await copyText(note)) ? 'Note copied.' : 'Could not copy the note.')}>Copy</button>
+              <button type="button" className="mini" onClick={() => setNote('')}>Clear</button>
+            </span>
+          )}
+        </div>
         <textarea id="note" rows={3} maxLength={500} placeholder="Anything to remember about this mail" value={note} onChange={(e) => setNote(e.target.value)} />
       </div>
 
@@ -138,6 +160,34 @@ export default function AddScreen({ item, onDone, onCancel }) {
         </button>
         {item && <button type="button" className="btn big" onClick={onCancel}>Cancel</button>}
       </div>
+
+      {renaming && (
+        <div className="backdrop" onClick={() => setRenaming(null)}>
+          <div className="sheet" role="dialog" aria-label="Rename project" onClick={(e) => e.stopPropagation()}>
+            <h2>Rename project</h2>
+            <div className="field" style={{ alignSelf: 'stretch' }}>
+              <input
+                autoFocus
+                type="text"
+                aria-label="Project name"
+                maxLength={60}
+                value={renaming.value}
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => setRenaming({ ...renaming, value: e.target.value, error: '' })}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') saveRename(e);
+                  if (e.key === 'Escape') setRenaming(null);
+                }}
+              />
+            </div>
+            {renaming.error && <p className="error" role="alert" style={{ alignSelf: 'stretch' }}>{renaming.error}</p>}
+            <div className="sheet-foot">
+              <button type="button" className="btn" onClick={() => setRenaming(null)}>Cancel</button>
+              <button type="button" className="btn primary" onClick={saveRename}>Save</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {clock && (
         <ClockSheet

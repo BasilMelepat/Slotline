@@ -3,7 +3,7 @@
    - Pages load from the network first so updates arrive, with the cached copy as the offline fallback.
    - Google Fonts files are cached the first time they load.
    - API calls are never cached here; the app keeps its own copy of your list. */
-const CACHE = 'slotline-v1.2.1';
+const CACHE = 'slotline-v1.3.0';
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {

@@ -147,6 +147,22 @@ export function AppProvider({ children }) {
     [mode, token, cloudCall, say]
   );
 
+  const setNote = useCallback(
+    async (item, note) => {
+      const next = { ...item, note };
+      const set = mode === 'cloud' ? setCloud : setGuest;
+      set((l) => l.map((x) => (x.id === item.id ? next : x)));
+      if (mode === 'cloud') {
+        const r = await cloudCall(() => api(`/mails/${item.id}`, { method: 'PUT', body: next, token }));
+        if (!r.ok) {
+          set((l) => l.map((x) => (x.id === item.id ? item : x)));
+          say(r.error);
+        }
+      }
+    },
+    [mode, token, cloudCall, say]
+  );
+
   const deleteMail = useCallback(
     async (item) => {
       const set = mode === 'cloud' ? setCloud : setGuest;
@@ -203,11 +219,11 @@ export function AppProvider({ children }) {
   const value = useMemo(
     () => ({
       mode, user, items, guestCount: guest.length, sync, toast, pendingUpload,
-      saveMail, toggleProject, deleteMail, authenticate, continueAsGuest, logout, uploadGuest, refresh, say,
+      saveMail, toggleProject, setNote, deleteMail, authenticate, continueAsGuest, logout, uploadGuest, refresh, say,
       dismissUpload: () => setPendingUpload(false),
       clearToast: () => setToast(null),
     }),
-    [mode, user, items, guest.length, sync, toast, pendingUpload, saveMail, toggleProject, deleteMail, authenticate, continueAsGuest, logout, uploadGuest, refresh, say]
+    [mode, user, items, guest.length, sync, toast, pendingUpload, saveMail, toggleProject, setNote, deleteMail, authenticate, continueAsGuest, logout, uploadGuest, refresh, say]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

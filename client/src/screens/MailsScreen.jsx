@@ -12,7 +12,7 @@ const SORTS = [
 ];
 
 export default function MailsScreen({ onEdit, onAdd }) {
-  const { items, toggleProject, deleteMail, sync } = useApp();
+  const { items, toggleProject, setNote, deleteMail, sync, say } = useApp();
   const now = useNow();
   const [sort, setSort] = useState('active');
 
@@ -48,7 +48,7 @@ export default function MailsScreen({ onEdit, onAdd }) {
       </div>
       <ul className="list">
         {shown.map((it) => (
-          <MailCard key={it.id} item={it} now={now} onEdit={onEdit} onToggle={toggleProject} onDelete={deleteMail} />
+          <MailCard key={it.id} item={it} now={now} onEdit={onEdit} onToggle={toggleProject} onDelete={deleteMail} onClearNote={(i) => setNote(i, '')} onCopied={say} />
         ))}
       </ul>
       <p className="legend">

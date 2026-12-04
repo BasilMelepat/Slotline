@@ -1,12 +1,37 @@
 import { useEffect, useRef, useState } from 'react';
 import ProjectChip from './ProjectChip.jsx';
 import { activeCount, elapsed, fmt12, fmtClock, status } from '../lib/time.js';
+import { copyText } from '../lib/clipboard.js';
 
-export default function MailCard({ item, now, onEdit, onToggle, onDelete }) {
+export default function MailCard({ item, now, onEdit, onToggle, onDelete, onClearNote, onCopied }) {
   const s = status(item, now);
   const [armed, setArmed] = useState(false);
+  const [clearArmed, setClearArmed] = useState(false);
+  const [copied, setCopied] = useState(false);
   const timer = useRef(0);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const timer2 = useRef(0);
+  const timer3 = useRef(0);
+  useEffect(() => () => { clearTimeout(timer.current); clearTimeout(timer2.current); clearTimeout(timer3.current); }, []);
+
+  const copyNote = async (e) => {
+    e.stopPropagation();
+    const ok = await copyText(item.note);
+    if (!ok) return onCopied('Could not copy the note.');
+    setCopied(true);
+    clearTimeout(timer3.current);
+    timer3.current = setTimeout(() => setCopied(false), 1500);
+  };
+  const clearNote = (e) => {
+    e.stopPropagation();
+    if (clearArmed) {
+      clearTimeout(timer2.current);
+      setClearArmed(false);
+      onClearNote(item);
+    } else {
+      setClearArmed(true);
+      timer2.current = setTimeout(() => setClearArmed(false), 3000);
+    }
+  };
 
   const showTime = s.phase !== 'active';
   const projects = [...item.projects].sort((a, b) => Number(b.active) - Number(a.active));
@@ -58,7 +83,16 @@ export default function MailCard({ item, now, onEdit, onToggle, onDelete }) {
           </span>
         )}
       </div>
-      {item.note && <p className="note">{item.note}</p>}
+      {item.note && (
+        <div className="note-box">
+          <div className="note-head">
+            <span className="note-lbl">Note</span>
+            <button type="button" className="mini" onClick={copyNote} aria-label={`Copy note for ${item.mail}`}>{copied ? 'Copied' : 'Copy'}</button>
+            <button type="button" className={`mini${clearArmed ? ' armed' : ''}`} onClick={clearNote} aria-label={`Clear note for ${item.mail}`}>{clearArmed ? 'Sure?' : 'Clear'}</button>
+          </div>
+          <p className="note">{item.note}</p>
+        </div>
+      )}
     </li>
   );
 }
