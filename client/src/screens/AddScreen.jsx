@@ -59,6 +59,7 @@ export default function AddScreen({ item, onDone, onCancel }) {
       start: activeNow ? '' : start,
       activeNow,
       activeSince: activeNow ? (item?.activeNow && item.activeSince) || Date.now() : 0,
+      setAt: activeNow ? 0 : item && item.start === start && item.at ? item.setAt || Date.now() : Date.now(),
       at: activeNow ? 0 : item && item.start === start && item.at ? item.at : nextAt(start),
       note: note.trim(),
       projects: list,

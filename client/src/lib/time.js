@@ -58,9 +58,16 @@ export function status(item, now) {
     }
   }
   const idle = phase === 'active' && !item.projects.some((p) => p.active);
+  // How far the countdown has run, 0 to 1. Counted from when the time was set; older mails
+  // saved without that fall back to a 24 hour run-up, the longest a countdown can be.
+  let progress = 0;
+  if (phase !== 'active') {
+    const from = item.setAt || item.at - 86400000;
+    progress = Math.min(1, Math.max(0, (now - from) / Math.max(1, item.at - from)));
+  }
   // When it became active: the end of the countdown, or the moment "Active now" was saved
   const since = phase !== 'active' ? 0 : item.activeNow ? item.activeSince || 0 : item.at;
-  return { text, phase, tone: idle ? 'idle' : phase, since };
+  return { text, phase, tone: idle ? 'idle' : phase, since, progress };
 }
 
 export const activeCount = (item) => item.projects.filter((p) => p.active).length;

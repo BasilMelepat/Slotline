@@ -50,6 +50,7 @@ export default function MailCard({ item, now, onEdit, onToggle, onDelete, onClea
   return (
     <li
       className={`card tone-${s.tone}`}
+      style={s.phase !== 'active' ? { '--p': s.progress } : undefined}
       tabIndex={0}
       role="button"
       aria-label={`Edit ${item.mail}`}

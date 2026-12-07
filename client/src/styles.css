@@ -144,8 +144,19 @@ input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--mute
 .tone-later .cd { color: var(--later-fg); }
 .tone-soon { background: var(--soon-bg); border-color: var(--soon-bd); }
 .tone-soon .cd { color: var(--soon-fg); }
-.tone-near { background: var(--near-bg); border-color: var(--near-bd); box-shadow: inset 4px 0 0 var(--near-bd); }
+.tone-near { background: var(--near-bg); border-color: var(--near-bd); }
 .tone-near .cd { color: var(--near-fg); }
+/* countdown cards fill from the left as the start time gets closer, and turn solid green when it arrives */
+.tone-later, .tone-soon, .tone-near { position: relative; overflow: hidden; }
+.tone-later { --fill: color-mix(in srgb, var(--later-fg) 24%, transparent); }
+.tone-soon { --fill: color-mix(in srgb, var(--soon-fg) 26%, transparent); }
+.tone-near { --fill: color-mix(in srgb, var(--near-fg) 30%, transparent); }
+.tone-later::before, .tone-soon::before, .tone-near::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--p, 0) * 100%); z-index: 0; pointer-events: none;
+  background: var(--fill); box-shadow: inset -2px 0 0 var(--fill);
+  transition: width 1s linear;
+}
+.tone-later > *, .tone-soon > *, .tone-near > * { position: relative; z-index: 1; }
 .tone-idle { background: var(--idle-bg); border: 1px dashed var(--idle-bd); }
 .tone-idle .cd { color: var(--idle-fg); }
 /* mild shimmer: a soft light sweeps across a quiet (active, no active project) card */
